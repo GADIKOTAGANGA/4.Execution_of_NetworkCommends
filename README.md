@@ -25,8 +25,59 @@ This commands includes
 <BR>
 • Other IP Commands e.g. show ip route etc.
 <BR>
+Program
+
+CLIENT
+
+```
+import socket
+client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+client.connect(('localhost', 12345))
+print("Connected to Server")
+while True:
+    command = input("Enter Network Command: ")
+
+    client.send(command.encode())
+    if command.lower() == "exit":
+        break
+    result = client.recv(4096).decode()
+    print("Server Output:")
+    print(result)
+client.close()
+```
+sever
+```
+
+import socket
+import subprocess
+server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+server.bind(('localhost', 12345))
+server.listen(1)
+print("Server is waiting for client...")
+conn, addr = server.accept()
+print("Client connected:", addr)
+while True:
+    command = conn.recv(1024).decode()
+    if command.lower() == "exit":
+        break
+    try:
+        result = subprocess.check_output(
+            command,
+            shell=True,
+            stderr=subprocess.STDOUT
+        )
+        conn.send(result)
+    except subprocess.CalledProcessError as e:
+        conn.send(e.output)
+conn.close()
+server.close()
+```
+
 
 ## Output
+
+<img width="1532" height="1063" alt="Screenshot 2026-12-07 105222" src="https://github.com/user-attachments/assets/debc87d9-b2fa-483d-b70c-17e56d45e1ee" />
+
 
 ## Result
 Thus Execution of Network commands Performed 
